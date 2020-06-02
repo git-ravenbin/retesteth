@@ -15,6 +15,8 @@ struct BlockchainTestEnv : StateTestEnvBase
     BlockchainTestEnv(DataObject const& _data);
 };
 
+typedef GCP_SPointer<BlockchainTestEnv> spBlockchainTestEnv;
+
 
 }  // namespace teststruct
 }  // namespace test
