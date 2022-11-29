@@ -11,6 +11,7 @@ string const etc_config = R"({
     "checkLogsHash" : true,
     "checkDifficulty" : false,
     "checkBasefee" : false,
+    "defaultChainID" : 61,
     "customCompilers" : {
         ":yul" : "yul.sh",
         ":mycompiler" : "mycompiler.sh"
