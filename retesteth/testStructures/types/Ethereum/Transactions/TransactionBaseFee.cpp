@@ -54,25 +54,25 @@ void TransactionBaseFee::checkDataScheme(DataObject const& _data) const
 void TransactionBaseFee::_fromData(DataObject const& _data)
 {
     m_accessList = spAccessList(new AccessList(_data.atKey("accessList")));
-    m_maxFeePerGas = spVALUE(new VALUE(_data.atKey("maxFeePerGas")));
-    m_maxPriorityFeePerGas = spVALUE(new VALUE(_data.atKey("maxPriorityFeePerGas")));
+    m_maxFeePerGas = sVALUE(_data.atKey("maxFeePerGas"));
+    m_maxPriorityFeePerGas = sVALUE(_data.atKey("maxPriorityFeePerGas"));
 
-    m_data = spBYTES(new BYTES(_data.atKey("data")));
-    m_gasLimit = spVALUE(new VALUE(_data.atKey("gasLimit")));
-    m_nonce = spVALUE(new VALUE(_data.atKey("nonce")));
-    m_value = spVALUE(new VALUE(_data.atKey("value")));
+    m_data = sBYTES(_data.atKey("data"));
+    m_gasLimit = sVALUE(_data.atKey("gasLimit"));
+    m_nonce = sVALUE(_data.atKey("nonce"));
+    m_value = sVALUE(_data.atKey("value"));
     if (_data.count("sender"))
-        m_sender = spFH20(new FH20(_data.atKey("sender")));
+        m_sender = sFH20(_data.atKey("sender"));
 
     if (_data.count("chainId"))
-        m_chainID = spVALUE(new VALUE(_data.atKey("chainId")));
+        m_chainID = sVALUE(_data.atKey("chainId"));
 
     if (_data.atKey("to").type() == DataType::Null || _data.atKey("to").asString().empty())
         m_creation = true;
     else
     {
         m_creation = false;
-        m_to = spFH20(new FH20(_data.atKey("to")));
+        m_to = sFH20(_data.atKey("to"));
     }
 }
 
@@ -96,12 +96,12 @@ void TransactionBaseFee::fromRLP(dev::RLP const& _rlp)
                                      + test::fto_string(_rlpHeaderSize()) + " elements!");
 
     size_t i = 0;
-    m_chainID = spVALUE(new VALUE(_rlp[i++]));
+    m_chainID = sVALUE(_rlp[i++]);
 
-    m_nonce = spVALUE(new VALUE(_rlp[i++]));
-    m_maxPriorityFeePerGas = spVALUE(new VALUE(_rlp[i++]));
-    m_maxFeePerGas = spVALUE(new VALUE(_rlp[i++]));
-    m_gasLimit = spVALUE(new VALUE(_rlp[i++]));
+    m_nonce = sVALUE(_rlp[i++]);
+    m_maxPriorityFeePerGas = sVALUE(_rlp[i++]);
+    m_maxFeePerGas = sVALUE(_rlp[i++]);
+    m_gasLimit = sVALUE(_rlp[i++]);
 
     auto const r = _rlp[i++];
     std::ostringstream stream;
@@ -110,19 +110,19 @@ void TransactionBaseFee::fromRLP(dev::RLP const& _rlp)
     if (stream.str() == "0x")
         m_creation = true;
     else
-        m_to = spFH20(new FH20(r));
+        m_to = sFH20(r);
 
-    m_value = spVALUE(new VALUE(_rlp[i++]));
-    m_data = spBYTES(new BYTES(_rlp[i++]));
+    m_value = sVALUE(_rlp[i++]);
+    m_data = sBYTES(_rlp[i++]);
 
     // read access list
     m_accessList = spAccessList(new AccessList(_rlp[i++]));
 
-    m_v = spVALUE(new VALUE(_rlp[i++]));
-    m_r = spVALUE(new VALUE(_rlp[i++]));
-    m_s = spVALUE(new VALUE(_rlp[i++]));
+    m_v = sVALUE(_rlp[i++]);
+    m_r = sVALUE(_rlp[i++]);
+    m_s = sVALUE(_rlp[i++]);
 
-    m_secretKey = spVALUE(new VALUE(0));
+    m_secretKey = sVALUE(0);
     rebuildRLP();
 }
 
@@ -140,8 +140,7 @@ dev::h256 TransactionBaseFee::buildVRSHash() const
 
 void TransactionBaseFee::streamHeader(dev::RLPStream& _s) const
 {
-    // rlp([chainId, nonce, maxPriorityFeePerGas, maxFeePerGas, gasLimit, to, value, data, access_list, signatureYParity,
-    // signatureR, signatureS])
+    // rlp([chainId, nonce, maxPriorityFeePerGas, maxFeePerGas, gasLimit, to, value, data, access_list, y_parity, r, s])
     _s << m_chainID->asBigInt();
 
     _s << nonce().serializeRLP();
