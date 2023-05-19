@@ -95,11 +95,20 @@ const RLPStream BlockHeaderShanghai::asRLPStream() const
     return header;
 }
 
+namespace  {
+inline bool isChild(BlockType _t)
+{
+    // Can't use compareFork function here because of EthereumClassic and custom fork names
+    return _t != BlockType::BlockHeaderShanghai &&
+           _t != BlockType::BlockHeader4844;
+}
+}
+
 BlockHeaderShanghai& BlockHeaderShanghai::castFrom(BlockHeader& _from)
 {
     try
     {
-        if (_from.type() != BlockType::BlockHeaderShanghai)
+        if (isChild(_from.type()))
             ETH_FAIL_MESSAGE("BlockHeaderShanghai::castFrom() got wrong block type!");
         return dynamic_cast<BlockHeaderShanghai&>(_from);
     }
@@ -114,7 +123,7 @@ BlockHeaderShanghai const& BlockHeaderShanghai::castFrom(spBlockHeader const& _f
 {
     try
     {
-        if (_from->type() != BlockType::BlockHeaderShanghai)
+        if (isChild(_from->type()))
             ETH_FAIL_MESSAGE("BlockHeaderShanghai::castFrom() got wrong block type!");
         return dynamic_cast<BlockHeaderShanghai const&>(_from.getCContent());
     }
