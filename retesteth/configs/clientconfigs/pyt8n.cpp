@@ -27,6 +27,7 @@ string const pyt8n_setup = R"(#!/bin/bash
 string const pyt8n_start = R"(#!/bin/bash
 
 SNAME=".retesteth/pyt8n/start.sh"
+
 if [ -z "${PYT8N_PATH}" ]; then
   1>&2 echo "$SNAME ERROR: Env variable PYT8N_PATH is either empty or not set!"
 else
